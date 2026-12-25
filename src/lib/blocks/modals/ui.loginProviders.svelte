@@ -1,12 +1,23 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { isTauri } from '@tauri-apps/api/core';
+	import { openUrl } from '@tauri-apps/plugin-opener';
 	import pb from '$lib/shared/pocketbase';
 	import { ModalBox } from '$lib/elements/mobalBox';
 
 	export let isShow;
 
 	async function auth() {
-		await pb.collection('users').authWithOAuth2({ provider: 'google' });
+		/** @type {{ provider: string, urlCallback?: (url: string) => Promise<void> }} */
+		const options = { provider: 'google' };
+
+		if (isTauri()) {
+			// В WebView popup через window.open не работает —
+			// открываем системный браузер, а код вернётся через realtime (@oauth2)
+			options.urlCallback = (url) => openUrl(url);
+		}
+
+		await pb.collection('users').authWithOAuth2(options);
 		goto('');
 	}
 </script>
