@@ -1,6 +1,6 @@
 [package]
 name = "kinofree"
-version = "5.0.14"
+version = "5.0.15"
 description = "Kinofree desktop app"
 authors = ["Tojefin"]
 license = ""
